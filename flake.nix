@@ -12,9 +12,8 @@
   };
 
   inputs = {
-    # 26.11 prep: release-26.11 branches off master on 2026-11-23. Until the
-    # nixos-26.11 channel exists, nixos-unstable is the cached 26.11 tree.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Inputs with no 26.11 cut yet (home-manager, stylix, ...) track their default branch and follow this.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     #nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0";
     unstable.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
     # ASUS Zenbook A16 (Snapdragon X2 Elite, "Glymur") support: hardware
@@ -35,7 +34,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager"; # release-26.11 once it exists
+      url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # upstream stalled 2026-08-04 and breaks on 26.11 (libdisplay-info_0_2
@@ -63,7 +62,7 @@
     # and does not evaluate against a newer nix-src.
     nix-eval-jobs.url = "https://flakehub.com/f/DeterminateSystems/nix-eval-jobs/*";
     stylix = {
-      url = "github:nix-community/stylix"; # release-26.11 once it exists
+      url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-wsl = {

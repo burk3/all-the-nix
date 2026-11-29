@@ -14,7 +14,7 @@
 _inputs: final: prev:
 let
   inherit (prev) lib;
-  hydraRev = "c7eee7d7635df188c4e6640b38036ce127457109";
+  hydraRev = "e181b587af32365897c215c443b0389657bfdc23";
   src = final.applyPatches {
     name = "hydra-src-harmonia-8d717e0";
     inherit (prev.hydra) src;
@@ -36,6 +36,6 @@ lib.genAttrs workspace (
     "overlays/hydra-harmonia: nixpkgs' hydra moved off ${hydraRev}; drop the overlay if it has NixOS/hydra#2062, else regenerate the patch";
   prev.${name}.overrideAttrs {
     inherit src;
-    cargoHash = "sha256-/AIqHJ41ry17Du1W+o+WJKo+egZqiAnuwdi3ithYI4U=";
+    cargoHash = "sha256-IzA9MNvHN4bwQWmNFRjZ5qEypeZ4jq+6rP+mnCm97LY=";
   }
 )
