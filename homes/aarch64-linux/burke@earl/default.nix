@@ -1,4 +1,5 @@
 {
+  inputs,
   pkgs,
   lib,
   config,
@@ -60,7 +61,7 @@
   stylix.autoEnable = true;
   # t11s.desktop's hyprland module sets its own decoration colours
   stylix.targets.hyprland.enable = false;
-  stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/terracotta.yaml";
+  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/terracotta.yaml";
   # Use Charcoal Light instead of guiCommon's shared Ghostty theme.
   programs.ghostty.settings.theme = lib.mkForce "stylix";
   # noctalia's wallpaper comes from stylix.image

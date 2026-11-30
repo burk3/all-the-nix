@@ -1,7 +1,7 @@
 {
+  inputs,
   config,
   lib,
-  pkgs,
   ...
 }:
 let
@@ -15,7 +15,7 @@ in
     # user's values rather than pushing its own down.
     stylix.enable = lib.mkDefault true;
     stylix.autoEnable = lib.mkDefault false;
-    stylix.base16Scheme = lib.mkDefault "${pkgs.base16-schemes}/share/themes/tender.yaml";
+    stylix.base16Scheme = lib.mkDefault "${inputs.stylix.inputs.tinted-schemes}/base16/tender.yaml";
     stylix.polarity = lib.mkDefault "dark";
     # autoEnable would turn on ~100 targets and fight the hand-written hyprland
     # colors; these two are what the portal reads for app dark mode.

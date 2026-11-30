@@ -65,7 +65,7 @@
   programs.ghostty.themes.earl =
     inputs.self.homeConfigurations."burke@earl".config.programs.ghostty.themes.stylix;
 
-  stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/rose-pine-moon.yaml";
+  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/rose-pine-moon.yaml";
   stylix.image = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/rose-pine/wallpapers/refs/heads/main/generative/contour-line.png";
     hash = "sha256-8OQCXMy27IImp1Oc/X4i14/8k9XjuuU+6clh0rRcAQY=";

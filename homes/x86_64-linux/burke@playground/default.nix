@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ inputs, ... }:
 {
   t11s = {
     enable = true;
@@ -6,6 +6,6 @@
     neovim.enable = true;
     shell.enable = true;
   };
-  stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/equilibrium-light.yaml";
+  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/equilibrium-light.yaml";
   home.stateVersion = "26.05";
 }

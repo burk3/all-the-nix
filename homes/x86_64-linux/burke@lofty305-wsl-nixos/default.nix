@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ inputs, ... }:
 {
   imports = [ ./ai.nix ];
   # Home Manager needs a bit of information about you and the paths it should
@@ -18,7 +18,7 @@
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
 
-  stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/atlas.yaml";
+  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/atlas.yaml";
 
   # stuff
   t11s = {

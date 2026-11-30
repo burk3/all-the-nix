@@ -17,6 +17,7 @@ let
   # the wired LAN links, as default.nix configures them; swaine connects over these
   lanInterfaces = lib.mapAttrsToList (_: n: n.matchConfig.Name) config.systemd.network.networks;
   grpcPort = config.services.hydra.queueRunner.grpc.port;
+  nix-eval-jobs = inputs.nix-eval-jobs.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   # Hydra account for Claude Code sessions on this host. Reading needs no
   # login; these roles add starting evaluations and restarting, cancelling
@@ -92,16 +93,21 @@ in
     # nixpkgs' Hydra links upstream Nix, but it runs nix-eval-jobs as a
     # separate program. Swapping that for Determinate's build makes Hydra
     # produce the same derivations as `nh os switch` on the other hosts, which
-    # is what lets them substitute Hydra's builds.
-    package = pkgs.hydra.override {
-      nix-eval-jobs = inputs.nix-eval-jobs.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    # is what lets them substitute Hydra's builds. hydra-evaluator finds it
+    # through hydraPrograms; the plain override only sets the web UI's
+    # version label.
+    package = (pkgs.hydra.override { inherit nix-eval-jobs; }).overrideAttrs (old: {
+      passthru = old.passthru // {
+        hydraPrograms = old.passthru.hydraPrograms.override { inherit nix-eval-jobs; };
+      };
+    });
+    # hydra-evaluator reads these from /etc/hydra/evaluator.toml, not
+    # hydra.conf. Import-from-derivation stays off (the default): stylix
+    # schemes come from its tinted-schemes input, not pkgs.base16-schemes.
+    evaluatorSettings = {
+      evaluator_workers = 4;
+      evaluator_max_memory_size = 8192;
     };
-    extraConfig = ''
-      evaluator_workers = 4
-      evaluator_max_memory_size = 8192
-      # stylix reads its colour scheme out of a derivation
-      allow_import_from_derivation = true
-    '';
   };
 
   # The project and jobsets are declared above, not clicked together in the
