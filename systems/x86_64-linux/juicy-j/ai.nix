@@ -31,7 +31,7 @@
     lemonade.user = "lemonade"; # dedicated service account, not a login user
     lemonade.desktopApp.enable = false; # headless: just lemond API + web UI, no Tauri/Rust build
     # Bind on all interfaces, but the firewall below only opens the API port on
-    # tailscale0 + the libvirt NAT bridge — default zone stays closed.
+    # tailscale0 — default zone stays closed.
     lemonade.host = "0.0.0.0";
     lemonade.allowedOrigins = [
       "http://juicy-j.dab-ling.ts.net:13305"
@@ -73,9 +73,8 @@
   };
   users.groups.lemonade = { };
 
-  # Expose the lemond OpenAI-compatible API (port 13305) only over the tailnet
-  # and to libvirt VMs on the NAT bridge. lemond binds 0.0.0.0; these per-iface
-  # rules are what actually gates reachability (default zone denies the port).
+  # Expose the lemond OpenAI-compatible API (port 13305) only over the tailnet.
+  # lemond binds 0.0.0.0; this per-iface rule is what actually gates
+  # reachability (default zone denies the port).
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 13305 ];
-  networking.firewall.interfaces."virbr-ocnat".allowedTCPPorts = [ 13305 ];
 }

@@ -17,9 +17,7 @@ in
     ./hardware-configuration.nix
     ./monitoring.nix
     ./hydra.nix
-    ./openclaw-host.nix
     ./ai.nix
-    ./jane.nix
     ./rescue-terminal.nix
     ./samba.nix
   ];
