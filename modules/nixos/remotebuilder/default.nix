@@ -52,6 +52,7 @@ let
   clientKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBIEsaehwxAc2Bz4XGSn6ab46TypW4v/Bt2ZrhUO3dBm root@freddie-kane"
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDIj01SWmT0epSkhhyK5L29ojolctN9mR+EDHbM/o2Hh root@juicy-j"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC9/5nqY4joh5w8FxLgmmtwlrdei5glfaqFinP4GiPO2 root@turing"
   ];
 in
 with lib;
