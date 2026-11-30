@@ -2,6 +2,17 @@
 {
   imports = [ inputs.nix-amd-ai.nixosModules.default ];
 
+  # nix-amd-ai builds its backends against its own nixpkgs, but its module adds
+  # pkgs.rocmPackages (clr, and nix-ld libraries for lemonade's downloaded TTS
+  # backends) from ours. Using its ROCm here keeps one ROCm stack on the host.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      inherit (inputs.nix-amd-ai.inputs.nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system})
+        rocmPackages
+        ;
+    })
+  ];
+
   # System-wide, not just the flake's nixConfig: Hydra and the daemon ignore
   # flake-level substituters.
   nix.settings.substituters = [ "https://nix-amd-ai.cachix.org" ];
