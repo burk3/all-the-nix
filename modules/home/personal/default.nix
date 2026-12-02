@@ -42,6 +42,7 @@ with lib;
       dig
       glow
       gh
+      nix-output-monitor
     ];
 
     age.secrets."private-nix.conf" = {
