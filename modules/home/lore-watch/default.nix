@@ -61,6 +61,9 @@ let
     stateDir = cfg.stateDir;
     notmuchConfig = "${config.xdg.configHome}/lore-watch/notmuch-config";
     inherit (cfg) searchTimeout quickLookback lookbackEvery searchFiles;
+    notify = {
+      inherit (cfg.notify) enable window;
+    };
     searches = lib.mapAttrs (_: s: {
       inherit (s)
         query
@@ -136,6 +139,32 @@ in
       type = types.ints.positive;
       default = 900;
       description = "Seconds before one lei q/up is given up on (retried next run).";
+    };
+
+    notify = {
+      enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = ''
+          After each sync, a desktop notification (notify-send) for replies in
+          our own threads (`ours` searches, not from `ownAddresses`, what
+          `lore-new replies` lists) that were not notified before. The first
+          run after enabling records the existing replies without notifying.
+          Sent and failed notifications are logged
+          (`journalctl --user -u lore-watch -g notify`); notified Message-IDs
+          are kept in `stateDir`/notified.json.
+        '';
+      };
+      window = mkOption {
+        type = types.str;
+        default = "14d";
+        example = "7d";
+        description = ''
+          Only replies dated within this long (lore-new --since syntax: Nd,
+          Nh, Nw) notify, so back-filled old mail or a new `ours` search
+          over an old thread stays quiet.
+        '';
+      };
     };
 
     searchFiles = mkOption {

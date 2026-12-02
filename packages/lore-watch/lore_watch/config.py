@@ -12,6 +12,8 @@ The home-manager module writes ~/.config/lore-watch/config.json:
       "quickLookback": "1.day",        # lei up --remote-fudge-time on most runs
       "lookbackEvery": 21600,          # seconds between runs that use each
                                        # search's own (longer) lookback
+      "notify": {"enable": true,       # desktop notification for new replies
+                 "window": "14d"},     # in ours searches (notify.py)
       "searches": {
         "name": {"query": "...", "threads": false, "ours": false,
                  "description": "..."}
@@ -79,6 +81,11 @@ class Config:
     lookback_every: int = 6 * 3600
     searches: dict[str, Search] = field(default_factory=dict)
     path: Path | None = None
+    # notify.py: after each sync, a desktop notification for replies in our
+    # threads not seen before, dated within notify_window (lore-new --since
+    # syntax). Off unless the config asks for it.
+    notify: bool = False
+    notify_window: str = "14d"
 
     @property
     def ours(self) -> list[str]:
@@ -139,6 +146,9 @@ def parse(raw: dict, path: Path | None = None) -> Config:
             description=s.get("description", ""),
             lookback=s.get("lookback") or None,
         )
+    notify = raw.get("notify") or {}
+    if not isinstance(notify, dict):
+        raise ConfigError("config: 'notify' must be an object")
     return Config(
         dir=Path(raw["dir"]),
         state_dir=Path(raw["stateDir"]),
@@ -150,4 +160,6 @@ def parse(raw: dict, path: Path | None = None) -> Config:
         lookback_every=int(raw.get("lookbackEvery", 6 * 3600)),
         searches=searches,
         path=path,
+        notify=bool(notify.get("enable", False)),
+        notify_window=str(notify.get("window") or "14d"),
     )

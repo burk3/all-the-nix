@@ -108,18 +108,35 @@ def build_query(cfg: Config, a: argparse.Namespace, default_since: str,
     for n in names:
         if n not in cfg.searches and not (cfg.dir / n).is_dir():
             raise SystemExit(f"lore-new: unknown search {n!r} (lore-new searches)")
-    if a.threads_only_ours or replies:
-        ours = cfg.ours
-        if not ours:
-            raise SystemExit("lore-new: no search has ours = true")
-        names = [n for n in names if n in ours] if names else ours
-        if not names:
-            raise SystemExit("lore-new: none of those searches are ours")
-    if names:
-        terms.append(folder_term(names))
-    if replies and cfg.own_addresses:
-        terms.append("NOT (" + " OR ".join(f'from:"{x}"' for x in cfg.own_addresses) + ")")
+    if replies:
+        terms += reply_terms(cfg, names)
+    else:
+        if a.threads_only_ours:
+            names = ours_names(cfg, names)
+        if names:
+            terms.append(folder_term(names))
     return " AND ".join(terms)
+
+
+def ours_names(cfg: Config, names: list[str] | None = None) -> list[str]:
+    """The ours = true searches, or those of `names` that are ours."""
+    ours = cfg.ours
+    if not ours:
+        raise SystemExit("lore-new: no search has ours = true")
+    names = [n for n in names if n in ours] if names else ours
+    if not names:
+        raise SystemExit("lore-new: none of those searches are ours")
+    return names
+
+
+def reply_terms(cfg: Config, names: list[str] | None = None) -> list[str]:
+    """notmuch terms for replies in our threads: messages in the ours
+    searches that are not from ownAddresses. `lore-new replies` and the
+    sync's desktop notification (notify.py) both select with this."""
+    terms = [folder_term(ours_names(cfg, names))]
+    if cfg.own_addresses:
+        terms.append("NOT (" + " OR ".join(f'from:"{x}"' for x in cfg.own_addresses) + ")")
+    return terms
 
 
 def iter_messages(tree):

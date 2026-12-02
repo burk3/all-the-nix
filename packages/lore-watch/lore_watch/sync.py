@@ -16,7 +16,8 @@ each search in the config:
 
 Then `notmuch new` indexes the Maildir root, and the run (notmuch revisions
 before/after, failed searches) is appended to <stateDir>/runs.jsonl, which
-`lore-new --last-run` and `lore-new status` read.
+`lore-new --last-run` and `lore-new status` read. With notify.enable, new
+replies in our own threads then get a desktop notification (notify.py).
 
 Read-only towards lore: lei only queries lore.kernel.org over HTTPS. lei's
 own state (saved searches, its daemon socket) is kept apart from any
@@ -40,6 +41,7 @@ import time
 from pathlib import Path
 
 from . import config as cfgmod
+from . import notify as notifymod
 from .config import Config, Search
 
 # sd-daemon(3) priority prefixes; journald turns them into PRIORITY=.
@@ -256,7 +258,8 @@ def append_run(cfg: Config, record: dict) -> None:
         f.write(json.dumps(record, sort_keys=True) + "\n")
 
 
-def sync(cfg: Config, only: list[str] | None = None) -> int:
+def sync(cfg: Config, only: list[str] | None = None,
+         send: notifymod.Sender | None = None) -> int:
     cfg.state_dir.mkdir(parents=True, exist_ok=True)
     cfg.dir.mkdir(parents=True, exist_ok=True)
     lock = open(cfg.state_dir / "lock", "w")
@@ -312,6 +315,10 @@ def sync(cfg: Config, only: list[str] | None = None) -> int:
     log(INFO if not failed else WARNING,
         f"done: {added if added is not None else '?'} messages new or changed, "
         f"{len(failed)} failed{': ' + ', '.join(failed) if failed else ''}")
+    if cfg.notify and rc == 0:
+        # Replies in our threads not notified before (notify.py).
+        notifymod.run(cfg, send or notifymod.notify_send,
+                      log=lambda m: log(NOTICE, m))
     return 1 if failed else 0
 
 

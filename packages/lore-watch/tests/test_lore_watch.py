@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from lore_watch import cli, config, sync
+from lore_watch import cli, config, notify, sync
 
 HERE = Path(__file__).parent
 
@@ -292,3 +292,89 @@ def test_search_file_bad_json(tmp_path):
     }))
     with pytest.raises(config.ConfigError):
         config.load(cfgfile)
+
+
+def test_reply_terms():
+    cfg = config.parse({"dir": "/m", "stateDir": "/s", "notmuchConfig": "/n",
+                        "ownAddresses": ["Me@x"],
+                        "searches": {"ours-a": {"query": "m:a", "ours": True},
+                                     "files-b": {"query": "dfn:b"}}})
+    assert cli.reply_terms(cfg) == ['(folder:"ours-a")', 'NOT (from:"me@x")']
+    with pytest.raises(SystemExit):
+        cli.reply_terms(cfg, ["files-b"])
+    assert cfg.notify is False and cfg.notify_window == "14d"
+
+
+def test_notify_new_replies(env):
+    """Seeded on the first run, then one notification per run for replies
+    not seen before; never twice, never for our own mail or old mail."""
+    env.raw["notify"] = {"enable": True, "window": "14d"}
+    env.cfgpath.write_text(json.dumps(env.raw))
+    cfg = config.load()
+    assert cfg.notify
+    sent = []
+
+    def send(summary, body):
+        sent.append((summary, body))
+
+    # A reply that predates enabling the notifier: seeded, not sent.
+    (env.mail / "c.eml").write_text(msg("old-reply@q", "Konrad Dybcio <konrad@q>",
+                                        "Re: Glymur USB Gen2 fails", time.time() - 600,
+                                        "m:root@x", reply_to="root@x"))
+    assert sync.sync(cfg, send=send) == 0
+    assert sent == []
+    st = notify.read_state(cfg)
+    assert list(st["seen"]) == ["old-reply@q"]
+
+    # Thorsten replies: one notification naming him and the Message-ID.
+    (env.mail / "d.eml").write_text(msg("regzbot@leemhuis", "Thorsten Leemhuis <t@l>",
+                                        "Re: Glymur USB Gen2 fails", time.time() - 60,
+                                        "m:root@x", reply_to="root@x"))
+    assert sync.sync(cfg, send=send) == 0
+    assert len(sent) == 1
+    summary, body = sent[0]
+    assert summary == "lore: 1 new reply in your threads"
+    assert "Thorsten Leemhuis: Re: Glymur USB Gen2 fails" in body
+    assert "lore-new show 'regzbot@leemhuis'" in body
+    assert "old-reply@q" not in body
+
+    # Nothing new: nothing sent. Our own reply and a back-filled old reply
+    # (Date outside the window) don't notify either.
+    assert sync.sync(cfg, send=send) == 0
+    (env.mail / "e.eml").write_text(msg("mine@x", "Burke Cates <burke.cates@gmail.com>",
+                                        "Re: Glymur USB Gen2 fails", time.time() - 30,
+                                        "m:root@x", reply_to="root@x"))
+    (env.mail / "f.eml").write_text(msg("ancient@q", "Someone <s@q>",
+                                        "Re: Glymur USB Gen2 fails",
+                                        time.time() - 30 * 86400,
+                                        "m:root@x", reply_to="root@x"))
+    assert sync.sync(cfg, send=send) == 0
+    assert len(sent) == 1
+
+    # A failed notification is retried on the next run, then not again.
+    for i in range(5):
+        (env.mail / f"g{i}.eml").write_text(msg(f"r{i}@q", f"Reviewer {i} <r{i}@q>",
+                                                "Re: Glymur USB Gen2 fails",
+                                                time.time() - 50 + i,
+                                                "m:root@x", reply_to="root@x"))
+
+    def fail(summary, body):
+        raise notify.NotifyError("no session bus")
+
+    assert sync.sync(cfg, send=fail) == 0  # never fails the sync
+    assert sync.sync(cfg, send=send) == 0
+    assert len(sent) == 2
+    summary, body = sent[1]
+    assert summary == "lore: 5 new replies in your threads"
+    assert body.index("Reviewer 4") < body.index("Reviewer 2")  # newest first
+    assert "Reviewer 1" not in body and "+2 more" in body
+    assert sync.sync(cfg, send=send) == 0
+    assert len(sent) == 2
+
+
+def test_notify_message_escapes_markup():
+    rows = [{"from": "A & B", "subject": "Re: [PATCH] <x>", "msgid": "m@x",
+             "timestamp": 1_800_000_000}]
+    summary, body = notify.message(rows)
+    assert "A & B: Re: [PATCH] <x>" in body
+    assert notify.escape(body).count("&amp;") == 1 and "&lt;x&gt;" in notify.escape(body)
