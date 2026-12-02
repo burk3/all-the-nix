@@ -61,13 +61,13 @@
   stylix.autoEnable = true;
   # t11s.desktop's hyprland module sets its own decoration colours
   stylix.targets.hyprland.enable = false;
-  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/terracotta.yaml";
+  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/vesper.yaml";
   # Use Charcoal Light instead of guiCommon's shared Ghostty theme.
   programs.ghostty.settings.theme = lib.mkForce "stylix";
   # noctalia's wallpaper comes from stylix.image
   stylix.image = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/dharmx/walls/e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8/anime/a_bird_on_a_branch.png";
-    hash = "sha256-3x0BwyKCKiTXLw+4Y8M8b4g7iI0rbUlZ+ILDEjpsob8=";
+    url = "https://w.wallhaven.cc/full/6l/wallhaven-6lpr2x.png";
+    hash = "sha256-FM027GAkWaxwBUgbdaUc7NkI23Z7S4X4C5IdEtxDWs4=";
   };
   stylix.fonts = {
     sansSerif = {
@@ -79,8 +79,8 @@
       name = "IBM Plex Serif";
     };
     monospace = {
-      package = pkgs.iosevka;
-      name = "Iosevka";
+      package = pkgs.victor-mono;
+      name = "Victor Mono";
     };
     emoji = {
       package = pkgs.noto-fonts-emoji-blob-bin;
