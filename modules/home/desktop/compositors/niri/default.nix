@@ -55,7 +55,12 @@ in
             to = c.base08; # love
             angle = 45;
           };
+          # niri's own grey and dark red otherwise
+          inactive.color = c.base03;
+          urgent.color = c.base08;
         };
+        # where a dragged window will land; niri's light blue otherwise
+        insert-hint.display.color = "${c.base0D}80";
         border = {
           enable = false;
           width = 2;
@@ -69,7 +74,7 @@ in
           spread = 4;
           offset.x = 3;
           offset.y = 3;
-          color = "#0007";
+          color = "${c.base00}99"; # as in the hyprland module
         };
       };
       screenshot-path = "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
