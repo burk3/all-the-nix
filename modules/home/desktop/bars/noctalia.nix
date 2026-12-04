@@ -60,6 +60,10 @@ in
               thickness = 26;
               # v4 barType = "simple": bar runs the full length of the screen
               margin_ends = 0;
+              # square, flush with the screen edge: no rounded corners and no
+              # concave "ears" for the wallpaper to show through
+              radius = 0;
+              concave_edge_corners = false;
               capsule = false;
               start = [ "control-center" ];
               center = [ "workspaces" ];
