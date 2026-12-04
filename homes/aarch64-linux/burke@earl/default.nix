@@ -61,6 +61,27 @@
   stylix.autoEnable = true;
   # t11s.desktop's hyprland module sets its own decoration colours
   stylix.targets.hyprland.enable = false;
+
+  # Firefox itself comes from the NixOS base module; home-manager only manages
+  # the existing profile (in ~/.config/mozilla/firefox, the 26.05+ default) so
+  # stylix can theme it: fonts, reader mode, and the UI through Firefox Color.
+  programs.firefox = {
+    enable = true;
+    package = null;
+    profiles.default = {
+      id = 0;
+      isDefault = true;
+      path = "1zi4l0lh.default";
+      # stylix sets Firefox Color's settings, which home-manager only writes when forced
+      extensions.force = true;
+      # extensions installed from outside the browser start disabled otherwise
+      settings."extensions.autoDisableScopes" = 0;
+    };
+  };
+  stylix.targets.firefox = {
+    profileNames = [ "default" ];
+    colorTheme.enable = true;
+  };
   stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/vesper.yaml";
   # Use Charcoal Light instead of guiCommon's shared Ghostty theme.
   programs.ghostty.settings.theme = lib.mkForce "stylix";
