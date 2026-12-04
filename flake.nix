@@ -12,9 +12,8 @@
   };
 
   inputs = {
-    # Inputs with no 26.11 cut yet (home-manager, stylix, ...) track their default branch and follow this.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    #nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0";
+    # home-manager and stylix track the matching release-26.11 branches.
+    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2611";
     unstable.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
     # ASUS Zenbook A16 (Snapdragon X2 Elite, "Glymur") support: hardware
     # module, lab harness, observer host. Its nixpkgs is
@@ -34,7 +33,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # upstream stalled 2026-08-04 and breaks on 26.11 (libdisplay-info_0_2
@@ -62,7 +61,7 @@
     # and does not evaluate against a newer nix-src.
     nix-eval-jobs.url = "https://flakehub.com/f/DeterminateSystems/nix-eval-jobs/*";
     stylix = {
-      url = "github:nix-community/stylix";
+      url = "github:nix-community/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-wsl = {
