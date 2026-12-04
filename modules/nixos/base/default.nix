@@ -388,7 +388,6 @@ with lib;
         fluent-gtk-theme
         fluent-icon-theme
         mission-center
-        iosevka
       ]
       ++ optionals (!isWsl) [
         podman-compose

@@ -46,12 +46,12 @@ in
     lib.mkMerge [
       {
         t11s.desktop.lockAndIdle.enable = lib.mkDefault true;
+        # installs the stylix.fonts packages (monospace, sans, serif, emoji)
+        stylix.targets.font-packages.enable = true;
         home.packages = with pkgs; [
           brightnessctl
           pavucontrol
           posy-cursors
-          # fonts
-          iosevka
         ];
 
         fonts.fontconfig = {

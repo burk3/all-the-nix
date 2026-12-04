@@ -30,7 +30,6 @@ in
       # fonts
       monoid
       victor-mono
-      iosevka
     ];
 
     programs.imv.enable = true;
