@@ -62,6 +62,9 @@ in
   t11s.nixbuild-dot-net.enable = false; # swaine builds aarch64-linux now
   # No sshd here, so agenix has no default identity; this host key is made by hand.
   age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  # logind owns the lid in every session; with an external monitor attached it
+  # does nothing (HandleLidSwitchDocked = "ignore", the default).
+  services.logind.settings.Login.HandleLidSwitch = "suspend-then-hibernate";
 
   ### firmware/hardware/lowlevel
   boot = {

@@ -151,12 +151,8 @@ in
       # noctalia asks for this so its notifications and window activation work
       debug.honor-xdg-activation-with-invalid-serial = [ ];
       binds = import ./binds.nix { inherit config lib pkgs; };
-      switch-events = {
-        lid-close.action.spawn = [
-          "systemctl"
-          "suspend"
-        ];
-      };
+      # No lid-close action: logind suspends on lid close (unless an external
+      # monitor is attached), and niri turns the laptop panel off itself.
       # For the uwsm-managed session: export WAYLAND_DISPLAY/DISPLAY into the
       # systemd user manager and mark the compositor unit started, so
       # graphical-session.target is reached. Harmless (exits 0 with a warning)

@@ -7,127 +7,6 @@
 }:
 let
   cfg = config.t11s.desktop.compositor.hyprland;
-  hyprctl = "${pkgs.hyprland}/bin/hyprctl";
-  jq = "${pkgs.jq}/bin/jq";
-  # called when lid is closed
-  lidSwitchOnScript = pkgs.writers.writeBash "lid-switch-on" ''
-    log() {
-      echo $(date --rfc-3339=seconds) lid-switch-on: "$@" >> /tmp/lid.log
-    }
-    # if this is running while the suspend target is still active, do nothing
-    if systemctl is-active suspend ; then
-      log suspend target active, exiting
-      exit 0
-    fi
-    # if there is only one monitor, suspend the system
-    # if there's more, just disable the internal monitor
-    monitors_json=$(${hyprctl} -j monitors all)
-    num_exts=$(${jq} 'map(select(.name != "eDP-1")) | length' <<< "$monitors_json")
-    internal_enabled=$(${jq} -r '.[] | select(.name == "eDP-1") | .disabled==false' <<< "$monitors_json")
-    log "$internal_enabled-$num_exts"
-    case "$internal_enabled-$num_exts" in
-      false-*)
-        log 'false-*'
-        log no internal monitor detected, assuming this is a delayed event and ignoring
-        ;;
-      true-0)
-        log true-0
-        systemctl suspend-then-hibernate
-        ;;
-      true-[1-9]*)
-        log 'true-[1-9]*'
-        log external monitors detected, disabling internal monitor
-        ${hyprctl} eval 'hl.monitor({ output = "eDP-1", disabled = true })'
-        ;;
-      *)
-        log 'fallback'
-        ;;
-    esac
-  '';
-  # called when lid is opened
-  lidSwitchOffScript = pkgs.writers.writeBash "lid-switch-off" ''
-    # if the internal monitor is disabled, enable it
-    log() {
-      echo $(date --rfc-3339=seconds) lid-switch-off: "$@" >> /tmp/lid.log
-    }
-    internal_disabled=$(${hyprctl} -j monitors all | ${jq} -r '.[] | select(.name == "eDP-1") | .disabled')
-    log internal_disabled=$internal_disabled
-    if [[ $internal_disabled != "false" ]]; then
-      log enabling internal monitor
-      ${hyprctl} eval 'hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = "auto" })'
-    fi
-  '';
-  # UNWIRED: was hypridle's after_sleep_cmd; noctalia has no resume hook.
-  afterSleepScript = pkgs.writers.writeBash "after-sleep" ''
-    # handles waking up from sleep for various lid/monitor states
-    # lid open,   intMon off, any number of extMons -> enable intMon
-    # lid open,   intMon on,  any number of extMons -> do nothing
-    # lid closed, intMon off, extMons == 0 -> enable intMon, suspend
-    # lid closed, intMon on,  extMons == 0 -> suspend
-    # lid closed, intMon off, extMons >= 1 -> noop
-    # lid closed, intMon on,  extMons >= 1 -> disable intMon
-    # FALLBACK -> turn on the internal monitor and dpms on
-
-    lid_state=$(</proc/acpi/button/lid/LID0/state)
-    lid=''${lid_state##* }
-    monitors_json=$(${hyprctl} -j monitors all)
-    internal_enabled=$(${jq} -r '.[] | select(.name == "eDP-1") | .disabled==false' <<< "$monitors_json")
-    num_monitors=$(${jq} length <<< "$monitors_json")
-
-    log() {
-      echo $(date --rfc-3339=seconds) after-sleep: "$@" >> /tmp/lid.log
-    }
-    _enable_int() {
-      log enable eDP-1
-      ${hyprctl} eval 'hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = "auto" })'
-    }
-    _disable_int() {
-      log disable eDP-1
-      ${hyprctl} eval 'hl.monitor({ output = "eDP-1", disabled = true })'
-    }
-    _dpms_on() {
-      log dpms on
-      ${hyprctl} dispatch 'hl.dsp.dpms({ action = "on" })'
-    }
-    _suspend() {
-      log systemctl suspend-then-hibernate
-      systemctl suspend-then-hibernate
-    }
-
-    log "$lid-$internal_enabled-$num_monitors"
-    case "$lid-$internal_enabled-$num_monitors" in
-      open-false-[1-9]*)
-        log 'open-false-[1-9]*'
-        _enable_int
-        _dpms_on
-        ;;
-      open-true-[1-9]*)
-        log 'open-true-[1-9]*'
-        _dpms_on
-        ;;
-      closed-false-1)
-        log 'closed-false-1'
-        _enable_int
-        _suspend
-        ;;
-      closed-true-1)
-        log 'closed-true-1'
-        _suspend
-        ;;
-      closed-false-[1-9]*)
-        log 'closed-false-[1-9]*'
-        ;;
-      closed-true-[1-9]*)
-        log 'closed-true-[1-9]*'
-        _disable_int
-        ;;
-      *)
-        log 'fallback'
-        _enable_int
-        _dpms_on
-        ;;
-    esac
-  '';
 in
 with lib;
 {
@@ -435,9 +314,29 @@ with lib;
             (bind "XF86AudioPause" (exec "${noctaliaMsg} media toggle") { locked = true; })
             (bind "XF86AudioPlay" (exec "${noctaliaMsg} media toggle") { locked = true; })
             (bind "XF86AudioPrev" (exec "${noctaliaMsg} media previous") { locked = true; })
-            # go to sleep when shut, unless an external monitor is attached
-            (bind "switch:on:Lid Switch" (exec "${lidSwitchOnScript}") { locked = true; })
-            (bind "switch:off:Lid Switch" (exec "${lidSwitchOffScript}") { locked = true; })
+            # logind suspends on lid close unless an external monitor is
+            # attached (HandleLidSwitchDocked). These only switch the laptop
+            # panel off while docked and back on when the lid opens.
+            (bind "switch:on:Lid Switch" ''
+              function()
+                local mons = hl.get_monitors()
+                local external = false
+                for _, m in ipairs(mons) do
+                  if not m.name:find("^eDP") then external = true end
+                end
+                if not external then return end
+                for _, m in ipairs(mons) do
+                  if m.name:find("^eDP") then hl.monitor({ output = m.name, disabled = true }) end
+                end
+              end'' { locked = true; })
+            (bind "switch:off:Lid Switch" ''
+              function()
+                for _, m in ipairs(hl.get_monitors({ all = true })) do
+                  if m.name:find("^eDP") and not m.enabled then
+                    hl.monitor({ output = m.name, mode = "preferred", position = "auto", scale = "auto" })
+                  end
+                end
+              end'' { locked = true; })
           ];
           # }}} hyprland.settings
         };
