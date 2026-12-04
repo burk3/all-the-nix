@@ -716,11 +716,11 @@
         "zenbook-a16-linux": "zenbook-a16-linux"
       },
       "locked": {
-        "lastModified": 1796189307,
-        "narHash": "sha256-SNFtiKSAksx8+1a4NO5wlWk4/Yi511lci86FPyg1aHM=",
+        "lastModified": 1796377915,
+        "narHash": "sha256-0h/3VyN8pSVLuMzIhWC95WbgcWOvsviyKorkwKoVRao=",
         "owner": "burk3",
         "repo": "glymur-flake",
-        "rev": "461773e281cf2193cc09ca03fbdf6daf5931c648",
+        "rev": "9dddc205408c80478c3fc7678d0c828ebc895692",
         "type": "github"
       },
       "original": {
