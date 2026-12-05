@@ -53,6 +53,9 @@ in
               # the unit restarts whenever the config changes; without this,
               # apps launched from noctalia share its cgroup and die with it
               launch_apps_as_systemd_services = true;
+              # built-in polkit authentication agent: nothing else answers
+              # pkexec & co. in the uwsm sessions
+              polkit_agent = true;
             };
             bar.main = {
               position = noctaliaCfg.barPosition;

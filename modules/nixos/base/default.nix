@@ -202,6 +202,12 @@ with lib;
         restartIfChanged = false;
         environment = mkForce { };
       })
+      // {
+        # niri-flake's polkit-kde agent hangs off niri.service, so it only ran
+        # in the bare niri.desktop session. noctalia's built-in agent covers
+        # every session; only one agent can register per session.
+        niri-flake-polkit.enable = false;
+      }
     );
     programs.iio-hyprland.enable = hasScreen;
 
