@@ -53,6 +53,10 @@
     kernel.ccache.enable = true;
     audio.speakers.dsp.enable = true;
     irEmitter.stage = "first-light";
+    # The emitter as a V4L2 flash sub-device linked from the HM1092
+    # (flash-leds); the bridge drives its torch through it. Same currents
+    # and 15 s cap as the sysfs path.
+    irEmitter.v4l2Flash = true;
     howdy = {
       enable = true;
       pamServices = [ "sudo" ];
@@ -63,6 +67,9 @@
     tpm.enable = true;
     # cam/qcam and v4l-utils for the cameras' raw path.
     camera.tools.enable = true;
+    # libcamera with auto exposure for the HM1092 IR camera (mono soft
+    # ISP, sensor helper, tuning), swapped into the whole closure.
+    camera.irLibcamera.enable = true;
     # The Hexagon NPU model server (inference.*) stays off: the bring-up
     # system's catalog was three ~2.3 GB GGUFs fetched at build time; a
     # catalog would live here (bead snapx2ee-bringup-jka.17).
