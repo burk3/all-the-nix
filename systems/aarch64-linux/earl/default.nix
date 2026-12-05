@@ -54,13 +54,12 @@
     audio.speakers.dsp.enable = true;
     irEmitter.stage = "first-light";
     # The emitter as a V4L2 flash sub-device linked from the HM1092
-    # (flash-leds); the bridge drives its torch through it. Same currents
-    # and 15 s cap as the sysfs path.
+    # (flash-leds); ni-howdy drives its torch through it. Same currents
+    # and 15 s cap as the sysfs path. The sub-device is root-only.
     irEmitter.v4l2Flash = true;
-    howdy = {
-      enable = true;
-      pamServices = [ "sudo" ];
-    };
+    # Face login is ni-howdy's (below). glymur-flake's howdy module (howdy
+    # behind a16-ir-bridge on a v4l2loopback node, plus WirePlumber's wait
+    # for the bridge) stays off, its default.
     # The firmware TPM (/dev/tpm0, /dev/tpmrm0; on by default, stated here
     # because LUKS/TPM plans depend on it). systemd's TPM2 units stay off
     # (the board default) until the driver has many boots behind it.
@@ -73,6 +72,63 @@
     # The Hexagon NPU model server (inference.*) stays off: the bring-up
     # system's catalog was three ~2.3 GB GGUFs fetched at build time; a
     # catalog would live here (bead snapx2ee-bringup-jka.17).
+  };
+
+  ### ni-howdy: IR face login on libcamera (bead snapx2ee-bringup-540.6).
+  ### The daemon is D-Bus activated and shares the one CSID with the
+  ### webcam: while an app streams the webcam, face login reports the
+  ### camera busy and PAM falls through to the next module. Enrol with
+  ### `ni-howdy add` (polkit asks for the password; over SSH on the
+  ### terminal), check with `ni-howdy test`.
+  services.ni-howdy = {
+    enable = true;
+    # Face only where it saves typing without granting root: "login".
+    # Not sudo or polkit-1: any process running as burke can start an
+    # elevation (sudo, or run0/pkexec with its own terminal polkit agent,
+    # which shares polkit-1 with the noctalia dialog) while Burke happens
+    # to look at the screen, and the face would approve it; a password or
+    # fingerprint needs a deliberate act. Face then password: the face
+    # gives up within 4 s. "login" covers three: the console,
+    # greetd (whose auth is a substack of login; listing greetd too would
+    # try the face twice) and noctalia's lock screen, which runs PAM only
+    # on Enter (allow_empty_password in home burke@earl) and drives fprintd
+    # itself. A face login at greetd leaves gnome-keyring locked:
+    # pam_gnome_keyring only runs on the password path.
+    pam.services = [ "login" ];
+    # login asks first: "Password (Enter for face): ". tuigreet remembers
+    # the user and greetd starts PAM as soon as the greeter shows, so an
+    # instant face check logged in before a session (F3) could be picked.
+    # Enter looks for the face; a typed password goes straight to pam_unix
+    # and gnome-keyring (no camera, keyring unlocked). The lock screen
+    # (noctalia-pam-helper answers this first prompt with what was typed)
+    # no longer waits on the face when a password is typed.
+    pam.promptFirst = [ "login" ];
+    # "Looking for your face..." before the attempt, as howdy's
+    # detection_notice did.
+    pam.notice = true;
+    # Built with this system's nixpkgs, so its libcamera is pkgs.libcamera,
+    # which camera.irLibcamera swaps for the patched one (mono soft ISP,
+    # HM1092 helper; ni-howdy's AE needs ExposureTime/AnalogueGain).
+    package = pkgs.callPackage "${inputs.ni-howdy}/nix/package.nix" { };
+    settings = {
+      camera = {
+        backend = "libcamera";
+        # The HM1092 (libcamera's camera ID is its DT path).
+        id = "/base/soc@0/cci@ac15000/i2c-bus@0/camera@24";
+        size = "560x360";
+      };
+      # The emitter's V4L2 flash sub-device, found from the HM1092's
+      # flash-leds link. Brightness 255 is clamped to the torch control's
+      # maximum, which is the DT's approved led-max-microamp (100 mA for
+      # first-light); 15 s on-time cap per session (also ni-howdy's ceiling).
+      emitter = {
+        kind = "v4l2-flash";
+        flash = "auto";
+        sensor = "hm1092";
+        brightness = 255;
+        max_on_s = 15;
+      };
+    };
   };
 
   ### lab (glymur-flake's lab module, this lab's values)

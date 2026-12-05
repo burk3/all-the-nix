@@ -836,6 +836,26 @@
         "type": "github"
       }
     },
+    "ni-howdy": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796460850,
+        "narHash": "sha256-0sf71SURifPp1W4pehQzWMgjqNc/D3dsTrwsPgGuZg4=",
+        "owner": "burk3",
+        "repo": "ni-howdy",
+        "rev": "e63f6066a6204cccd2ded851c289f339b7b12544",
+        "type": "github"
+      },
+      "original": {
+        "owner": "burk3",
+        "repo": "ni-howdy",
+        "type": "github"
+      }
+    },
     "niri": {
       "inputs": {
         "niri-stable": "niri-stable",
@@ -1480,6 +1500,7 @@
         "lanzaboote": "lanzaboote",
         "llm-agents": "llm-agents",
         "mikrotik-exporter": "mikrotik-exporter",
+        "ni-howdy": "ni-howdy",
         "niri": "niri",
         "nix-amd-ai": "nix-amd-ai",
         "nix-eval-jobs": "nix-eval-jobs",

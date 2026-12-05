@@ -108,6 +108,11 @@
       name = "Blobmoji";
     };
   };
+  # Face unlock on the lock screen: noctalia runs its PAM stack ("login",
+  # where earl has pam_ni_howdy) only on Enter, and only with a password
+  # typed unless this is on. With it, Enter on the empty field tries the
+  # face (then fails over to typing the password as before).
+  programs.noctalia.settings.lockscreen.allow_empty_password = true;
   # noctalia schedules day/night off `[location]`, which the desktop module sets
   programs.noctalia.settings.nightlight = {
     enabled = true;
