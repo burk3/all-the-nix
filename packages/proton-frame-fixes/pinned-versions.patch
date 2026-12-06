@@ -1,0 +1,39 @@
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -750 +750 @@
+-	sed -re 's#@VCS_TAG@#$(shell git -C $(SRCDIR)/dxvk describe --always --abbrev=15 --dirty=0 || echo deadbeef)#' \
++	sed -re 's#@VCS_TAG@#v3.1.1-240-g9e57fa0b2c5b495#' \
+@@ -754 +754 @@
+-	echo "$(shell git -C $(SRCDIR) submodule status -- dxvk || echo no-git-repo-info)" > $(DST_LIBDIR)/wine/dxvk/version
++	echo "9e57fa0b2c5b495ba1c890017d659935e5f1df65 dxvk" > $(DST_LIBDIR)/wine/dxvk/version
+@@ -774 +774 @@
+-	echo "$(shell git -C $(SRCDIR) submodule status -- dxvk-nvapi)" > $(DST_LIBDIR)/wine/nvapi/version
++	echo "4fc25a58b24259630378350ef4b2ef4f9f91f99c dxvk-nvapi" > $(DST_LIBDIR)/wine/nvapi/version
+@@ -792 +792 @@
+-	echo "$(shell git -C $(SRCDIR) submodule status -- dxvk-igdext)" > $(DST_LIBDIR)/wine/igdext/version
++	echo "a2aa5a2efc39c299dc95968e15786db0cef62acc dxvk-igdext" > $(DST_LIBDIR)/wine/igdext/version
+@@ -837 +837 @@
+-	echo "$(shell git -C $(SRCDIR) submodule status -- vkd3d)" > $(DST_LIBDIR)/vkd3d/version
++	echo "aac2ef0c4a7fbf25ed15fbf3a3aca7ef7618d68b vkd3d" > $(DST_LIBDIR)/vkd3d/version
+@@ -892 +892 @@
+-	sed -re 's#@VCS_TAG@#$(shell git -C $(SRCDIR)/vkd3d-proton describe --always --exclude=* --abbrev=15 --dirty=0 || echo deadbeef)#' \
++	sed -re 's#@VCS_TAG@#0959f0e49d67d28#' \
+@@ -894 +894 @@
+-	sed -re 's#@VCS_TAG@#$(shell git -C $(SRCDIR)/vkd3d-proton describe --always --tags --dirty=+ || echo deadbeef)#' \
++	sed -re 's#@VCS_TAG@#v3.1-112-g0959f0e#' \
+@@ -898 +898 @@
+-	echo "$(shell git -C $(SRCDIR) submodule status -- vkd3d-proton || echo no-git-repo-info)" > $(DST_LIBDIR)/wine/vkd3d-proton/version
++	echo "0959f0e49d67d28d02f3dcc529435dfbeefb5d1c vkd3d-proton" > $(DST_LIBDIR)/wine/vkd3d-proton/version
+@@ -931,2 +931,2 @@
+-	git -C $(SRCDIR)/FEX describe --abbrev=7 > $(FEX_SRC)/.git_describe
+-	git -C $(SRCDIR)/FEX rev-parse --short=7 HEAD > $(FEX_SRC)/.git_rev
++	echo FEX-2611-149-gefe2bb7 > $(FEX_SRC)/.git_describe
++	echo efe2bb7 > $(FEX_SRC)/.git_rev
+@@ -948,2 +948,2 @@
+-	git -C $(SRCDIR)/FEX describe --abbrev=7 > $(FEX_UNIXLIB_SRC)/.git_describe
+-	git -C $(SRCDIR)/FEX rev-parse --short=7 HEAD > $(FEX_UNIXLIB_SRC)/.git_rev
++	echo FEX-2611-149-gefe2bb7 > $(FEX_UNIXLIB_SRC)/.git_describe
++	echo efe2bb7 > $(FEX_UNIXLIB_SRC)/.git_rev
+@@ -1524 +1524 @@
+-	echo `date '+%s'` `GIT_DIR=$(abspath $(SRCDIR)/.git) git describe --tags` > $(DIST_VERSION)
++	echo $(BASE_SOURCE_DATE_EPOCH) experimental-11.0-20261203b > $(DIST_VERSION)

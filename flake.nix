@@ -31,6 +31,11 @@
       url = "github:kossLAN/steam-aarch64-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # earl uses the Battle.net launcher package directly.
+    battlenet-umu = {
+      url = "github:jacobjdowning/battlenet-umu";
+      flake = false;
+    };
 
     # upstream is unmaintained (README call for maintainers); github:anntnzrb/snowfall-lib is the active fork
     snowfall-lib = {

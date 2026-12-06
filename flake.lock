@@ -88,6 +88,22 @@
         "type": "github"
       }
     },
+    "battlenet-umu": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793809818,
+        "narHash": "sha256-MMzDlxAX9LvDkytamrrhr0qYgCyhAWbJcIBWafbUPIE=",
+        "owner": "jacobjdowning",
+        "repo": "battlenet-umu",
+        "rev": "c4aab38d78aca0aa0b08610c4c876ffb2b971d9d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jacobjdowning",
+        "repo": "battlenet-umu",
+        "type": "github"
+      }
+    },
     "bdwgc": {
       "flake": false,
       "locked": {
@@ -1493,6 +1509,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "battlenet-umu": "battlenet-umu",
         "determinate": "determinate",
         "disko": "disko",
         "glymur-flake": "glymur-flake",
