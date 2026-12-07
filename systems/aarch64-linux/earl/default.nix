@@ -161,6 +161,20 @@
   # \EFI\BOOT\BOOTAA64.EFI.
   boot.loader.efi.canTouchEfiVariables = false;
   networking.networkmanager.enable = true;
+  # DHCP leases visible in the journal (USB NIC stress tests): DHCP4/DHCP6
+  # at INFO, everything else at the module's default WARN. A domains list
+  # without DEFAULT would log only the domains it names.
+  networking.networkmanager.settings.logging.domains = "DEFAULT,DHCP4:INFO,DHCP6:INFO";
+  # The USB NIC (enu1) and Wi-Fi share 10.1.1.0/24. Answer ARP for an
+  # address only on the interface that holds it, and source ARP requests
+  # from the outgoing interface's own address, so neither MAC answers for
+  # the other's IP (ARP flux) and LAN peers keep the right MAC per address.
+  boot.kernel.sysctl = {
+    "net.ipv4.conf.all.arp_ignore" = 1;
+    "net.ipv4.conf.default.arp_ignore" = 1;
+    "net.ipv4.conf.all.arp_announce" = 2;
+    "net.ipv4.conf.default.arp_announce" = 2;
+  };
 
   # Refuse to install earl onto the A16's current ext4 system (the bring-up
   # repo's zenbook-a16): its fileSystems are disko.nix's btrfs subvolumes,
