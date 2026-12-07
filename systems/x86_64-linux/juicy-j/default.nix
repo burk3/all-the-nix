@@ -176,8 +176,15 @@ in
       22
       2022 # eternal-terminal (services.eternal-terminal); module does not open this itself
       8080
-      5201
     ];
+  };
+
+  # Permanent iperf3 server (TCP 5201, opened on all interfaces like the
+  # manual entry it replaces) for throughput tests from the LAN, e.g. earl's
+  # USB NIC stress runs.
+  services.iperf3 = {
+    enable = true;
+    openFirewall = true;
   };
 
   ### Hardware services
