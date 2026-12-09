@@ -58,6 +58,10 @@ in
   t11s.mainUser.description = "Burke Cates";
   t11s.remotebuild.serveBuilds = true;
   t11s.remotebuild.hosts = [ "swaine" ];
+  # Sign everything this daemon builds (Hydra's x86_64 builds included), so
+  # other hosts can `nix copy` from here without --no-check-sigs. Made by hand
+  # with `nix key generate-secret`; the public half is in modules/nixos/caches.
+  nix.settings.secret-key-files = [ "/var/lib/nix-signing/juicy-j-1.sec" ];
   t11s.nixbuild-dot-net.enable = false; # swaine builds aarch64-linux now
   t11s.internalCA.enable = true;
   t11s.flakeUpdateBot = {

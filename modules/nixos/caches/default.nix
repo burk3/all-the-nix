@@ -23,6 +23,8 @@ with lib;
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "burk3.cachix.org-1:lrEh0jbE0525QZA8hcH/Sx2EuZT6mWzm5qyV5PO6nbc="
+      # the builders' own stores (secret-key-files on each)
+      "juicy-j-1:mi+kZ9l4ujtfSUvuC76CwgItufbGEp0jaRHBrmPQ5bA="
     ]
     ++ optional hasScreen "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=";
   };
