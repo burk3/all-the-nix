@@ -67,16 +67,15 @@
     # cam/qcam and v4l-utils for the cameras' raw path.
     camera.tools.enable = true;
     # libcamera with auto exposure for the HM1092 IR camera (mono soft
-    # ISP, sensor helper, tuning); the overlay below puts it in the closure.
+    # ISP, sensor helper, tuning), swapped into the whole closure with
+    # system.replaceDependencies. That needs import-from-derivation, which
+    # Hydra allows for this (hydra.nix); a libcamera overlay instead would
+    # rebuild PipeWire and the whole GUI stack above it.
     camera.irLibcamera.enable = true;
     # The Hexagon NPU model server (inference.*) stays off: the bring-up
     # system's catalog was three ~2.3 GB GGUFs fetched at build time; a
     # catalog would live here (bead snapx2ee-bringup-jka.17).
   };
-  # Rebuild libcamera's dependents against the patched one, rather than
-  # irLibcamera's system.replaceDependencies, which needs import-from-derivation
-  # and so fails Hydra's evaluation. Swaine builds the rebuilt stack for Hydra.
-  nixpkgs.overlays = [ inputs.glymur-flake.overlays.libcamera-a16 ];
 
   ### ni-howdy: IR face login on libcamera (bead snapx2ee-bringup-540.6).
   ### The daemon is D-Bus activated and shares the one CSID with the
