@@ -34,6 +34,10 @@ in
   t11s.mainUser.name = "burke";
   t11s.mainUser.description = "Burke Cates";
   t11s.remotebuild.serveBuilds = true;
+  # Sign what this daemon builds, Hydra's aarch64 builds included; the
+  # signatures travel with the paths into juicy-j's store. Made by hand with
+  # `nix key generate-secret`; the public half is in modules/nixos/caches.
+  nix.settings.secret-key-files = [ "/var/lib/nix-signing/swaine-1.sec" ];
   t11s.internalCA.enable = true;
   t11s.nodeMetrics.enable = true;
   # Nix store/daemon metrics; juicy-j scrapes it over the tailnet.
