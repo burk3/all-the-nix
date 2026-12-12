@@ -14,13 +14,20 @@
 _inputs: final: prev:
 let
   inherit (prev) lib;
-  hydraRev = "e181b587af32365897c215c443b0389657bfdc23";
+  hydraRev = "df3b84be3b1fad4dc88c12b7bec7a182f66d85c5";
   src = final.applyPatches {
     name = "hydra-src-harmonia-8d717e0";
     inherit (prev.hydra) src;
     patches = [ ./harmonia-8d717e0.patch ];
   };
-  # every package built from Hydra's Cargo workspace; they share one vendor hash
+  # Hydra's own cargoDeps (passthru) carries nixpkgs' hash, so the
+  # components get one vendored from the patched lock instead.
+  cargoDeps = final.rustPlatform.fetchCargoVendor {
+    inherit src;
+    name = "hydra-${prev.hydra.version}-harmonia-8d717e0";
+    hash = "sha256-8m05oTSX6bkt1jela4rTUcMK0dja5nDwquiPkXdPL5c=";
+  };
+  # every package built from Hydra's Cargo workspace; they share cargoDeps
   workspace = [
     "hydra-ad-hoc"
     "hydra-builder"
@@ -34,8 +41,5 @@ lib.genAttrs workspace (
   name:
   assert lib.assertMsg (prev.hydra.src.rev == hydraRev)
     "overlays/hydra-harmonia: nixpkgs' hydra moved off ${hydraRev}; drop the overlay if it has NixOS/hydra#2062, else regenerate the patch";
-  prev.${name}.overrideAttrs {
-    inherit src;
-    cargoHash = "sha256-IzA9MNvHN4bwQWmNFRjZ5qEypeZ4jq+6rP+mnCm97LY=";
-  }
+  prev.${name}.overrideAttrs { inherit src cargoDeps; }
 )
