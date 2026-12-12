@@ -102,14 +102,14 @@ in
       };
     });
     # hydra-evaluator reads these from /etc/hydra/evaluator.toml, not
-    # hydra.conf. Import-from-derivation is on for earl alone: its patched
-    # libcamera goes in with system.replaceDependencies, which imports a
-    # references.nix it builds. Nothing else should need it; stylix schemes
-    # come from its tinted-schemes input, not pkgs.base16-schemes.
+    # hydra.conf. Import-from-derivation stays off (the default): it builds
+    # inside the evaluation. earl needs it (replaceDependencies builds its whole
+    # closure to import a references.nix), so earl is left out of hydraJobs in
+    # flake.nix. Stylix schemes come from its tinted-schemes input, not
+    # pkgs.base16-schemes.
     evaluatorSettings = {
       evaluator_workers = 4;
       evaluator_max_memory_size = 8192;
-      allow_import_from_derivation = true;
     };
   };
 

@@ -56,6 +56,9 @@ with lib;
         FUB_MAX_FIX_ATTEMPTS = toString cfg.maxFixAttempts;
         FUB_HYDRA_URL = "http://127.0.0.1:${toString config.services.hydra.port}";
         FUB_HYDRA_PUBLIC_URL = config.services.hydra.hydraURL;
+        # Outlast Hydra's own evaluation timeout (3600s by default), so a slow
+        # evaluation ends in Hydra's result, not in the bot giving up.
+        FUB_EVAL_TIMEOUT = toString ((config.services.hydra.evaluatorSettings.eval_timeout or 3600) + 900);
         # Outside the home directory on purpose: Claude is denied all of home,
         # which would otherwise include the clone it works in. The path is
         # also named in packages/flake-update-bot/claude-settings.json.

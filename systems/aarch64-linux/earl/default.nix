@@ -68,8 +68,9 @@
     camera.tools.enable = true;
     # libcamera with auto exposure for the HM1092 IR camera (mono soft
     # ISP, sensor helper, tuning), swapped into the whole closure with
-    # system.replaceDependencies. That needs import-from-derivation, which
-    # Hydra allows for this (hydra.nix); a libcamera overlay instead would
+    # system.replaceDependencies. That needs import-from-derivation (it
+    # builds the whole closure while evaluating), which Hydra does not allow,
+    # so earl is left out of hydraJobs; a libcamera overlay instead would
     # rebuild PipeWire and the whole GUI stack above it.
     camera.irLibcamera.enable = true;
     # The Hexagon NPU model server (inference.*) stays off: the bring-up
