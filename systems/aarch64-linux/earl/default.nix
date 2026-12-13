@@ -66,54 +66,21 @@
     tpm.enable = true;
     # cam/qcam and v4l-utils for the cameras' raw path.
     camera.tools.enable = true;
-    # libcamera with auto exposure for the HM1092 IR camera (mono soft
-    # ISP, sensor helper, tuning), swapped into the whole closure with
-    # system.replaceDependencies. That needs import-from-derivation (it
-    # builds the whole closure while evaluating), which Hydra does not allow,
-    # so earl is left out of hydraJobs; a libcamera overlay instead would
-    # rebuild PipeWire and the whole GUI stack above it.
     camera.irLibcamera.enable = true;
     # The Hexagon NPU model server (inference.*) stays off: the bring-up
     # system's catalog was three ~2.3 GB GGUFs fetched at build time; a
     # catalog would live here (bead snapx2ee-bringup-jka.17).
   };
 
-  ### ni-howdy: IR face login on libcamera (bead snapx2ee-bringup-540.6).
-  ### The daemon is D-Bus activated and shares the one CSID with the
-  ### webcam: while an app streams the webcam, face login reports the
-  ### camera busy and PAM falls through to the next module. Enrol with
-  ### `ni-howdy add` (polkit asks for the password; over SSH on the
-  ### terminal), check with `ni-howdy test`.
   services.ni-howdy = {
     enable = true;
-    # Face only where it saves typing without granting root: "login".
-    # Not sudo or polkit-1: any process running as burke can start an
-    # elevation (sudo, or run0/pkexec with its own terminal polkit agent,
-    # which shares polkit-1 with the noctalia dialog) while Burke happens
-    # to look at the screen, and the face would approve it; a password or
-    # fingerprint needs a deliberate act. Face then password: the face
-    # gives up within 4 s. "login" covers three: the console,
-    # greetd (whose auth is a substack of login; listing greetd too would
-    # try the face twice) and noctalia's lock screen, which runs PAM only
-    # on Enter (allow_empty_password in home burke@earl) and drives fprintd
-    # itself. A face login at greetd leaves gnome-keyring locked:
-    # pam_gnome_keyring only runs on the password path.
     pam.services = [ "login" ];
-    # login asks first: "Password (Enter for face): ". tuigreet remembers
-    # the user and greetd starts PAM as soon as the greeter shows, so an
-    # instant face check logged in before a session (F3) could be picked.
-    # Enter looks for the face; a typed password goes straight to pam_unix
-    # and gnome-keyring (no camera, keyring unlocked). The lock screen
-    # (noctalia-pam-helper answers this first prompt with what was typed)
-    # no longer waits on the face when a password is typed.
     pam.promptFirst = [ "login" ];
-    # "Looking for your face..." before the attempt, as howdy's
-    # detection_notice did.
+    # "Looking for your face..."
     pam.notice = true;
-    # Built with this system's nixpkgs, so its libcamera is pkgs.libcamera,
-    # which camera.irLibcamera swaps for the patched one (mono soft ISP,
-    # HM1092 helper; ni-howdy's AE needs ExposureTime/AnalogueGain).
-    package = pkgs.callPackage "${inputs.ni-howdy}/nix/package.nix" { };
+    package = pkgs.callPackage "${inputs.ni-howdy}/nix/package.nix" {
+      libcamera = config.hardware.asus-zenbook-a16.camera.irLibcamera.package;
+    };
     settings = {
       camera = {
         backend = "libcamera";
@@ -121,10 +88,6 @@
         id = "/base/soc@0/cci@ac15000/i2c-bus@0/camera@24";
         size = "560x360";
       };
-      # The emitter's V4L2 flash sub-device, found from the HM1092's
-      # flash-leds link. Brightness 255 is clamped to the torch control's
-      # maximum, which is the DT's approved led-max-microamp (100 mA for
-      # first-light); 15 s on-time cap per session (also ni-howdy's ceiling).
       emitter = {
         kind = "v4l2-flash";
         flash = "auto";
@@ -180,11 +143,7 @@
     "net.ipv4.conf.default.arp_announce" = 2;
   };
 
-  # Refuse to install earl onto the A16's current ext4 system (the bring-up
-  # repo's zenbook-a16): its fileSystems are disko.nix's btrfs subvolumes,
-  # which don't exist there, so the new default entry would not mount root.
-  # Runs before the bootloader is touched, for switch/boot/test alike.
-  # Override (only if you know the layout matches): NIXOS_NO_CHECK=1.
+  # delete soon that drive is gone.
   system.preSwitchChecks.earl-btrfs-root = ''
     fstype=$(${pkgs.util-linux}/bin/findmnt -n -o FSTYPE --target / || true)
     if [ "$fstype" = ext4 ]; then

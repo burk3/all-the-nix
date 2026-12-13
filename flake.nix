@@ -213,12 +213,9 @@
     flake
     // {
       hydraJobs = {
-        # Not earl: its patched libcamera goes in with system.replaceDependencies,
-        # which needs import-from-derivation, and that builds earl's whole
-        # closure during evaluation. Hydra keeps it off; earl builds itself.
-        nixos = inputs.nixpkgs.lib.mapAttrs (_: cfg: cfg.config.system.build.toplevel) (
-          removeAttrs flake.nixosConfigurations [ "earl" ]
-        );
+        nixos = inputs.nixpkgs.lib.mapAttrs (
+          _: cfg: cfg.config.system.build.toplevel
+        ) flake.nixosConfigurations;
         # x86_64-linux only: that is the one platform Hydra has a builder for
         devShell = {
           inherit (flake.devShells.x86_64-linux) default;
