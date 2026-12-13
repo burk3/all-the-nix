@@ -28,10 +28,10 @@ in
     users = [ "burke" ];
     openFirewall = true;
     lanInterfaces = [ "sfp0" ];
-    # The A16's host name for journal/log queries: zenbook-a16 while it runs
-    # the bring-up system; "earl" after the btrfs reinstall into this flake.
-    # Metrics keep host="zenbook-a16" either way.
-    a16Hostname = "zenbook-a16";
+    # The A16's host names for journal/log queries: earl, and zenbook-a16 for
+    # the bring-up testbed system and older logs. Metrics keep
+    # host="zenbook-a16" either way.
+    a16Hostname = "earl,zenbook-a16";
     # The host end of the A16 null-modem cable.
     serial.usbSerial = "A601HIHT";
     # The A16's node_exporter: USB NIC, Wi-Fi (also the a16 CLI's A16_HOSTS).
