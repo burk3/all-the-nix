@@ -165,6 +165,7 @@ with lib;
               # hy3 (below) switches this once the plugin is in
               layout = "dwindle";
             };
+            xwayland.force_zero_scaling = true;
             decoration = {
               rounding = 5;
               active_opacity = 1.0;
