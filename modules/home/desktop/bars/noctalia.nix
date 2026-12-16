@@ -99,6 +99,19 @@ in
             location.address = noctaliaCfg.location;
           };
         };
+
+        # uwsm withholds XDG_SESSION_ID, and without it noctalia can't find its
+        # logind session, so `loginctl lock-session` does nothing
+        systemd.user.services.noctalia.Service.ExecStart = lib.mkForce (
+          pkgs.writeShellScript "noctalia-session" ''
+            if [ -z "''${XDG_SESSION_ID:-}" ] \
+              && id=$(${pkgs.systemd}/bin/loginctl show-session auto -p Id --value) \
+              && [ -n "$id" ]; then
+              export XDG_SESSION_ID="$id"
+            fi
+            exec ${lib.getExe noctalia}
+          ''
+        );
       }
       # stylix ships a noctalia v5 target, but only on master -- release-26.05
       # still has the v4-only one, which silently no-ops against
