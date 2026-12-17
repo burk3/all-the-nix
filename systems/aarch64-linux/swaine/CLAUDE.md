@@ -52,6 +52,25 @@ In both modes, `efi=noruntime` leaves no EFI variables, so systemd-boot runs fro
 
 That is because of `auto-allocate-uids` (on for container tests). Each build runs as its own uid and gid (`start-id` plus a slot), outside `nixbld`, so NixOS's `programs.ccache` (`0770 root:nixbld`) would be unwritable, and a group-writable entry from one slot is not writable from another. A ccache user that sets `CCACHE_UMASK=007` itself defeats this. The cost: any build or local user can plant objects in it. Stats: `CCACHE_DIR=/var/cache/ccache ccache -s`.
 
+## Hydra builder: switch by hand after a Hydra bump
+
+swaine's `hydra-builder` and juicy-j's queue runner must be the same Hydra build. The builder checks the API version on connect and exits on a mismatch, so systemd restarts it every 5 seconds without end. When a flake update or a re-pin in `overlays/hydra-harmonia` moves Hydra, juicy-j picks it up at its next switch and swaine is left behind. Hydra cannot repair this: swaine's new closure is an aarch64 job, and swaine is the only aarch64 builder. swaine has to build its own closure once, outside Hydra:
+
+```sh
+# on swaine, from a checkout of master
+nh os switch .
+# or from juicy-j, building on swaine
+nixos-rebuild switch --flake .#swaine --target-host swaine.lan --build-host swaine.lan --sudo
+```
+
+What it looks like when it has happened (it did 2026-12-12 to 12-16):
+
+- `nixos.earl` and `nixos.swaine` stay queued, and `https://hydra.ts.t11s.net/queue-runner-status` lists juicy-j as the only machine.
+- `journalctl -u hydra-builder` on swaine repeats `API version mismatch: client has …, server has …`.
+- No new aarch64 closure reaches juicy-j's store, so earl finds nothing new on `cache.ts.t11s.net` and builds through swaine as a remote builder.
+
+To check before it bites, compare the store path in `systemctl cat hydra-builder | grep ExecStart` on swaine with `nix eval --raw .#nixosConfigurations.swaine.config.services.hydra-builder.package`.
+
 ## Metrics
 
 `t11s.nodeMetrics` runs node-exporter on :9100 (tailscale0 only). juicy-j scrapes it in the `node-tailnet` job.
