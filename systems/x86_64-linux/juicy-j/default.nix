@@ -16,7 +16,9 @@ in
     inputs.nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series
     ./hardware-configuration.nix
     ./monitoring.nix
+    ./caddy.nix
     ./hydra.nix
+    ./cache.nix
     ./ai.nix
     ./rescue-terminal.nix
     ./samba.nix

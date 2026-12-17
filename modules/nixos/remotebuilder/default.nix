@@ -106,22 +106,11 @@ with lib;
       nix.distributedBuilds = mkIfRemotes true;
       nix.settings.builders-use-substitutes = mkIfRemotes true;
 
-      # Also substitute from the builders, with the same user and key. Their
-      # stores are unsigned, so `trusted=true` is what lets the daemon accept
-      # paths from them; it is scoped to these stores only.
-      nix.settings.substituters = mkIfRemotes (
-        map (
-          b:
-          "ssh-ng://remotebuild@${b.hostName}?ssh-key=/root/.ssh/remotebuild&trusted=true${
-            optionalString (b.publicHostKey != null) "&base64-ssh-public-host-key=${b.publicHostKey}"
-          }"
-        ) builders
-      );
-      # Nix shells out to OpenSSH for builders and ssh-ng substituters. Without
-      # a connect timeout an unreachable builder (laptop off the tailnet)
-      # stalls every build. Set in ssh_config so it covers the daemon and root
-      # alike; mkAfter keeps these Host blocks at the end of the file so no
-      # other module's global options land inside them.
+      # Nix shells out to OpenSSH for builders. Without a connect timeout an
+      # unreachable builder (laptop off the tailnet) stalls every build. Set
+      # in ssh_config so it covers the daemon and root alike; mkAfter keeps
+      # these Host blocks at the end of the file so no other module's global
+      # options land inside them.
       programs.ssh.extraConfig = mkIfRemotes (
         mkAfter (
           concatMapStrings (b: ''

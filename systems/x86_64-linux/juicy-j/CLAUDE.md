@@ -21,4 +21,8 @@ jq -n --rawfile p /run/agenix/hydra-claude-password-burke '{username: "claude", 
 curl -fsS --referer $h -b $c -X POST -H 'Accept: application/json' "$h/api/push?jobsets=all-the-nix:prep-2611"   # evaluate now
 ```
 
+**Serves its store as a binary cache** (`cache.nix`) at `https://cache.ts.t11s.net`: harmonia on `127.0.0.1:5000` behind Caddy. Every other host with `t11s.caches.enable` substitutes from it (the module skips the host that runs harmonia), which is how a host away from the LAN gets the closures Hydra built. harmonia signs with `/var/lib/nix-signing/juicy-j-1.sec`, the same key the Nix daemon uses, so clients need no extra public key. Its priority is 50, so clients ask cache.nixos.org (40) first.
+
+**One Caddy** (`caddy.nix`) terminates TLS for Hydra and the cache. That file holds only the shared parts: the ACME directory on turing, port 443 and the `internal_tls` snippet. A new HTTPS service declares its own virtual host in its own file with `import internal_tls` and a `reverse_proxy`. Its name also needs A and AAAA records in the `ts.t11s.net` zone, which is terraform in `~/src/cloud-infra` (`terraform/hydra.tf`, `terraform/juicy-j-cache.tf`). Caddy cannot get the certificate until the name resolves.
+
 **Runs the weekly flake update** (`t11s.flakeUpdateBot`, Saturday 04:00). See `modules/nixos/flake-update-bot/CLAUDE.md`. Store GC runs Sunday 02:30 to 05:00; keep the two apart.

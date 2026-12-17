@@ -184,20 +184,11 @@ in
     '';
   };
 
-  services.caddy = {
-    enable = true;
-    globalConfig = ''
-      acme_ca https://turing.lan/acme/acme/directory
-    '';
-    virtualHosts."hydra.ts.t11s.net, hydra.lan".extraConfig = ''
-      tls {
-        issuer acme {
-          disable_http_challenge
-        }
-      }
-      reverse_proxy 127.0.0.1:3001
-    '';
-  };
+  # Caddy itself, and the internal_tls snippet, are in caddy.nix.
+  services.caddy.virtualHosts."hydra.ts.t11s.net, hydra.lan".extraConfig = ''
+    import internal_tls
+    reverse_proxy 127.0.0.1:${toString config.services.hydra.port}
+  '';
 
   # The queue runner (hydra-queue-runner:hydra) reads every builder's token;
   # juicy-j's own builder reads its copy through t11s.hydraBuilder.
@@ -245,7 +236,6 @@ in
     ];
   };
 
-  networking.firewall.allowedTCPPorts = [ 443 ];
   networking.firewall.interfaces = lib.genAttrs lanInterfaces (_: {
     allowedTCPPorts = [ grpcPort ];
   });

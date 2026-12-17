@@ -8,7 +8,7 @@
 # No encryption: it holds nothing but store paths, and a passphrase would block
 # unattended reboots. btrfs rather than f2fs: the vendor kernel has no F2FS
 # (or bcachefs), and btrfs data checksums catch on-disk corruption before
-# clients substitute it. Clients trust this store unsigned (`trusted=true`).
+# clients copy build results from it.
 #
 # disko generates fileSystems.* and swapDevices from this, mounted by
 # partlabel, so `device` only matters at install time.
