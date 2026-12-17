@@ -30,6 +30,13 @@ in
     users = [ "burke" ];
     openFirewall = true;
     lanInterfaces = [ "sfp0" ];
+    # Heartbeats, netconsole and journal uploads over Tailscale, from these
+    # nodes only: earl and lab-pi, the edge box when travelling
+    # (snapx2ee-bringup bead dzjm).
+    tailscaleSources = [
+      "100.89.242.25" # earl
+      "100.96.219.115" # lab-pi
+    ];
     # The A16's host names for journal/log queries: earl, and zenbook-a16 for
     # the bring-up testbed system and older logs. Metrics keep
     # host="zenbook-a16" either way.
@@ -45,6 +52,10 @@ in
       {
         address = "10.1.1.167:9100";
         nic = "wifi";
+      }
+      {
+        address = "100.89.242.25:9100";
+        nic = "tailscale";
       }
     ];
   };

@@ -101,12 +101,35 @@
   };
 
   ### lab (glymur-flake's lab module, this lab's values)
-  # juicy-j as the observer, the A16-end FTDI.
-  lab.network.observer.address = "10.1.1.20";
+  # juicy-j as the observer, the A16-end FTDI. juicy-j by its Tailscale
+  # address, so the journal, heartbeats and scrapes work at home and away
+  # (snapx2ee-bringup bead dzjm). netconsole can't use tailscale0 (netpoll):
+  # it goes to whichever sink is on the USB NIC's subnet, juicy-j at home or
+  # lab-pi (192.168.86.77) on the travel LAN, and the heartbeat is copied to
+  # lab-pi while it is on-link.
+  lab.network.observer.address = "100.115.165.14";
+  lab.zenbook.logShipping.netconsole = {
+    targets = [
+      "10.1.1.20:6667"
+      "192.168.86.77:6667"
+    ];
+    onLink = true;
+  };
   lab.zenbook.serialConsole.serial = "A106VJGP";
   lab.zenbook.ccacheHost.enable = true;
   lab.zenbook = {
     observability.enable = true;
+    observability.heartbeat.onLinkTargets = [ "192.168.86.77:7777" ];
+    # node_exporter: juicy-j on the LAN and over Tailscale.
+    observability.lanInterfaces = [
+      "enu+"
+      "wl+"
+      "tailscale0"
+    ];
+    observability.scrapers = [
+      "10.1.1.20"
+      "100.115.165.14"
+    ];
     snap.enable = true;
     bench.enable = true;
   };
