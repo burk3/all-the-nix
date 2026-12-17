@@ -49,6 +49,8 @@
     # the one the bring-up tested; turn off when no longer needed.
     kernel.labPatches.dpLinkTrainingFaultInjection.enable = true;
     kernel.labPatches.qmpComboDpPowerOnDiag.enable = true;
+    # drop this once it gets fixed in the kernel
+    cpuIdle.keepClustersPowered = true;
     # ccache in swaine's (and this host's) build sandbox for kernel builds.
     kernel.ccache.enable = true;
     audio.speakers.dsp.enable = true;
