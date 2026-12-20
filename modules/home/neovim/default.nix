@@ -15,7 +15,6 @@ with lib;
   config = mkIf cfg.enable {
     programs.neovim = {
       enable = true;
-      package = pkgs.unstable.neovim-unwrapped;
       withPython3 = false;
       withRuby = false;
       defaultEditor = true;
@@ -44,7 +43,7 @@ with lib;
         #     lua require'lspconfig'.nil_ls.setup{}
         #   '';
         # }
-        pkgs.unstable.vimPlugins.haskell-tools-nvim
+        haskell-tools-nvim
       ];
       extraConfig = ''
         " sane backspaces

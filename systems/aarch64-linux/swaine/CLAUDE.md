@@ -54,7 +54,7 @@ That is because of `auto-allocate-uids` (on for container tests). Each build run
 
 ## Hydra builder: switch by hand after a Hydra bump
 
-swaine's `hydra-builder` and juicy-j's queue runner must be the same Hydra build. The builder checks the API version on connect and exits on a mismatch, so systemd restarts it every 5 seconds without end. When a flake update or a re-pin in `overlays/hydra-harmonia` moves Hydra, juicy-j picks it up at its next switch and swaine is left behind. Hydra cannot repair this: swaine's new closure is an aarch64 job, and swaine is the only aarch64 builder. swaine has to build its own closure once, outside Hydra:
+swaine's `hydra-builder` and juicy-j's queue runner must be the same Hydra build. The builder checks the API version on connect and exits on a mismatch, so systemd restarts it every 5 seconds without end. When a flake update moves Hydra, juicy-j picks it up at its next switch and swaine is left behind. Hydra cannot repair this: swaine's new closure is an aarch64 job, and swaine is the only aarch64 builder. swaine has to build its own closure once, outside Hydra:
 
 ```sh
 # on swaine, from a checkout of master
