@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
 {
   imports = [ inputs.nix-amd-ai.nixosModules.default ];
 
@@ -27,6 +27,7 @@
     enableLemonade = true; # OpenAI-compatible API server
     enableROCm = true; # ROCm GPU backends (llamacpp + sd-cpp)
     enableVulkan = true; # Vulkan GPU backends (llamacpp + whispercpp)
+    llamaCppVulkanPackage = pkgs.t11s.llama-cpp-muse-glimmer-1_5;
     enableImageGen = true; # default true; set false to drop sd-cpp from closure
     lemonade.user = "lemonade"; # dedicated service account, not a login user
     lemonade.desktopApp.enable = false; # headless: just lemond API + web UI, no Tauri/Rust build
