@@ -161,6 +161,10 @@ in
     hl.bind("XF86KbdLightOnOff", hl.dsp.exec_cmd("${lib.getExe kbdBacklightCycle}"), { locked = true })
   '';
 
+  # The panel advertises HDR but msm has no HDR metadata or colorspace
+  # property, so auto-HDR sends PQ to a panel still in SDR (muted colours).
+  wayland.windowManager.hyprland.settings.config.render.cm_auto_hdr = 0;
+
   home.packages = with pkgs; [
     mcomix
     kubectl
