@@ -34,21 +34,13 @@ in
   home.username = "burke";
   home.homeDirectory = "/home/burke";
 
-  # This value determines the Home Manager release that your configuration is
-  # compatible with. This helps avoid breakage when a new Home Manager release
-  # introduces backwards incompatible changes.
-  #
-  # You should not change this value, even if you update Home Manager. If you do
-  # want to update the value, then make sure to first check the Home Manager
-  # release notes.
-  home.stateVersion = "26.05"; # Please read the comment before changing.
-
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
 
   t11s = {
     enable = true;
     personal.enable = true;
+    personal.kernel-mail.enable = true;
     guiCommon.enable = true;
     neovim.enable = true;
     shell.enable = true;
@@ -174,5 +166,15 @@ in
     snapshot
     herdr-desktop
   ];
+
+  # This value determines the Home Manager release that your configuration is
+  # compatible with. This helps avoid breakage when a new Home Manager release
+  # introduces backwards incompatible changes.
+  #
+  # You should not change this value, even if you update Home Manager. If you do
+  # want to update the value, then make sure to first check the Home Manager
+  # release notes.
+  home.stateVersion = "26.05"; # Please read the comment before changing.
+
 
 }
