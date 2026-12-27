@@ -1,0 +1,21 @@
+From: A Developer <dev@example.com>
+To: Maintainer <maint@example.com>
+Cc: list@example.org
+Subject: Re: [PATCH v2 3/9] drm/msm/dp: fix it
+In-Reply-To: <1@example.com>
+References: <1@example.com>
+
+On Fri, 25 Dec 2026, Maintainer wrote:
+> Fixes: 1bda647ce61b ("drm/msm/dp: move
+> teardown")
+> diff --git a/drivers/gpu/x.c b/drivers/gpu/x.c
+> @@ -1,2 +1,2 @@
+> -	old();
+> +	new();
+
+It broke in v7.4-rc1 with CONFIG_DRM_MSM=y, in msm_dp_enable() of
+drivers/gpu/drm/msm/dp/dp_display.c, see 190629f1cdcd.
+
+Tested-by: A Developer <dev@example.com> # board
+Fixes: 1bda647ce61b ("drm/msm/dp: move link-level teardown")
+#regzbot introduced: v7.3..v7.4-rc1

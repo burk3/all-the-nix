@@ -28,5 +28,9 @@ let cfg = config.t11s.personal.kernel-mail; in
       # ...existing...
       git-credential-email
     ];
+
+    # *.keml: mails for git send-email (LF, unwrapped headers, checks).
+    # Takes effect where t11s.neovim is enabled.
+    programs.neovim.plugins = [ pkgs.t11s.keml-vim ];
   };
 }

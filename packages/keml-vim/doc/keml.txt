@@ -1,0 +1,40 @@
+*keml.txt*  Kernel mail for git send-email
+
+*keml*
+Files named .keml are complete plain-text mails (headers, a blank line, the body)
+for `git send-email`. The filetype is "mail.keml": Vim's own |ft-mail-plugin|
+loads first, then this plugin changes what git send-email does not like.
+
+Line endings~
+Always LF, UTF-8, no BOM; a CRLF file is converted when it is written. Vim's
+mail filetype forces CRLF on .eml files, and a CR in the body makes git
+send-email switch to quoted-printable.
+
+Wrapping~
+The body wraps at 'textwidth' (72), only at spaces: a longer URL gets a line of
+its own and is never split. Trailers (Link:, Fixes:, Tested-by:, ...),
+"[1] https://..." references and #regzbot lines stay on one line whatever
+their length, also with |gq|. Headers never wrap while typing: a wrapped
+line without a leading space is dropped by git send-email, with its addresses.
+|gq| on To/Cc/Bcc folds the list between addresses, with the leading space;
+other headers are left alone. A |gq| range that starts in the headers stops at
+the end of the headers.
+
+Tabs~
+Real tabs, 8 wide, because quoted code and patches need them.
+
+Checks~                                                         *:KemlCheck*
+Errors: missing From/To/Subject, header lines git send-email would drop,
+carriage returns. Warnings: a reply without In-Reply-To/References, undeclared
+non-ASCII text, lines over 998 bytes. Notes: body lines whose address git
+send-email adds to Cc, an ignored Date header.
+In Neovim they are diagnostics, updated as you edit. In Vim, :KemlCheck puts
+them in the location list. Neither replaces `git send-email --dry-run`.
+
+Highlighting~
+On top of mail: trailers (Tested-by:, Fixes:, Link:, ...), commit ids and
+titles, kernel versions, CONFIG_ options, functions(), kernel paths, [PATCH]
+tags, attribution lines, #regzbot commands, and diffs, quoted ones included.
+Groups are named keml*, see syntax/keml.vim.
+
+vim:tw=78:ft=help:norl:
