@@ -242,6 +242,9 @@
   services.udisks2.enable = true;
 
   ### base-module overrides for this machine
+  # A clamshell with no IIO sensors (Glymur's live behind the ADSP, through
+  # hexagonrpcd); iio-sensor-proxy found none and spun one core at 100%.
+  programs.iio-hyprland.enable = lib.mkForce false;
   # Native arm64 Steam (the steam-aarch64 input, flake.nix) on the 4 KiB-page
   # kernel; it provides `steam` itself and asserts that nixpkgs' x86
   # programs.steam (on by default in the base module) is off. Unfree: the
