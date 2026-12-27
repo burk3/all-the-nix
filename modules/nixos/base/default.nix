@@ -243,6 +243,10 @@ with lib;
     # Enable CUPS to print documents.
     services.printing.enable = mkIf hasScreen true;
 
+    # gvfs: smb:// (and other network) mounts for nautilus and `gio mount`;
+    # saved credentials go to gnome-keyring.
+    services.gvfs.enable = hasScreen;
+
     # mdns for discovery!
     services.avahi = mkIf ((!isWsl) && cfg.privateNet) {
       enable = true;
@@ -394,6 +398,7 @@ with lib;
         fluent-gtk-theme
         fluent-icon-theme
         mission-center
+        nautilus
       ]
       ++ optionals (!isWsl) [
         podman-compose
