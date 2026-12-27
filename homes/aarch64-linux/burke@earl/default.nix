@@ -5,6 +5,27 @@
   config,
   ...
 }:
+let
+  # noctalia steps through the device's levels but stops at the top; wrap to
+  # off there.
+  kbdBacklightCycle = pkgs.writeShellApplication {
+    name = "kbd-backlight-cycle";
+    runtimeInputs = [
+      pkgs.brightnessctl
+      config.programs.noctalia.package
+    ];
+    text = ''
+      dev='asus::kbd_backlight'
+      cur=$(brightnessctl -d "$dev" get)
+      max=$(brightnessctl -d "$dev" max)
+      if [ "$cur" -ge "$max" ]; then
+        noctalia msg keyboard-backlight-set 0
+      else
+        noctalia msg keyboard-backlight-up
+      fi
+    '';
+  };
+in
 {
   imports = [ ./wow.nix ];
 
@@ -129,6 +150,16 @@
       "nightlight-toggle"
     ];
   };
+
+  # The keyboard backlight key sends XF86KbdLightOnOff: step the backlight
+  # (hid-asus, levels 0-3) up one level, wrapping to off.
+  programs.niri.settings.binds."XF86KbdLightOnOff" = {
+    allow-when-locked = true;
+    action.spawn = [ (lib.getExe kbdBacklightCycle) ];
+  };
+  wayland.windowManager.hyprland.extraConfig = ''
+    hl.bind("XF86KbdLightOnOff", hl.dsp.exec_cmd("${lib.getExe kbdBacklightCycle}"), { locked = true })
+  '';
 
   home.packages = with pkgs; [
     mcomix
