@@ -27,8 +27,8 @@ in
 
   ### identity
   networking.hostName = "freddie-kane"; # Define your hostname.
-  time.timeZone = "America/Los_Angeles";
-  #time.timeZone = "America/New_York";
+  time.timeZone = null; # managed at runtime by automatic-timezoned (or: timedatectl set-timezone <zone>)
+  services.automatic-timezoned.enable = true;
 
   t11s.enable = true;
   t11s.caches.enable = true;
