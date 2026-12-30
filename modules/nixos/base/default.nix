@@ -399,6 +399,7 @@ with lib;
         fluent-icon-theme
         mission-center
         nautilus
+        file-roller
       ]
       ++ optionals (!isWsl) [
         podman-compose
