@@ -36,6 +36,12 @@ in
     programs.mpv.enable = true;
     programs.zathura.enable = true;
 
+    # colours only: the fonts and size are set below, and stylix would add to them
+    stylix.targets.ghostty = {
+      enable = true;
+      fonts.enable = false;
+      opacity.enable = false;
+    };
     programs.ghostty = {
       enable = true;
       enableZshIntegration = true;
@@ -57,8 +63,6 @@ in
         # - NvimLight
         # - rose-pine-dawn (bws)
         # - seoulbones_light (bws)
-        #theme = "light:ayu_light,dark:nord";
-        theme = "Rose Pine Moon";
       };
     };
   };

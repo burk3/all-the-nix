@@ -62,6 +62,8 @@
   };
 
   stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/rose-pine-moon.yaml";
+  # the scheme's bright white is a dark grey, unreadable as terminal text
+  stylix.override.base07 = "e0def4";
   stylix.image = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/rose-pine/wallpapers/refs/heads/main/generative/contour-line.png";
     hash = "sha256-8OQCXMy27IImp1Oc/X4i14/8k9XjuuU+6clh0rRcAQY=";

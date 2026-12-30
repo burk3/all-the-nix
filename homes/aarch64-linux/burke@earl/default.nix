@@ -101,8 +101,6 @@ in
     colorTheme.enable = true;
   };
   stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/atelier-lakeside.yaml";
-  # Use Charcoal Light instead of guiCommon's shared Ghostty theme.
-  programs.ghostty.settings.theme = lib.mkForce "stylix";
   # noctalia's wallpaper comes from stylix.image
   stylix.image = pkgs.fetchurl {
     url = "https://w.wallhaven.cc/full/6l/wallhaven-6lpr2x.png";
