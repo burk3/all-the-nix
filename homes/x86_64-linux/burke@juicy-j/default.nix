@@ -58,7 +58,7 @@
       services.gnome-keyring.enable = true;
     };
   };
-  # same theme as the juicy-j et-ghostty profile on the other hosts
+  # the other hosts' juicy-j et-ghostty profiles follow this
   stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base24/birds-of-paradise.yaml";
   stylix.targets.nvf.enable = true;
   stylix.image = pkgs.fetchurl {

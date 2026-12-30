@@ -67,7 +67,7 @@ in
       desktopEntries.enable = true;
       profiles = {
         juicy-j.host = "juicy-j.dab-ling.ts.net";
-        juicy-j.settings.theme = "Birds Of Paradise";
+        juicy-j.themeFrom = "burke@juicy-j";
         bronson.host = "bronson.dab-ling.ts.net";
         bronson.settings.theme = "Tomorrow Night Eighties";
       };

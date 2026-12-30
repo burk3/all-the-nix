@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -46,12 +47,49 @@ let
   profileDir = "${config.xdg.configHome}/ghostty/profiles";
   confPathOf = name: "${profileDir}/${name}.conf";
 
+  themeOf = name: "et-${name}";
+
+  # Same slots as stylix's ghostty target. Built from the host's colours rather
+  # than its programs.ghostty.themes, so the host needn't have ghostty enabled.
+  paletteOf =
+    home:
+    let
+      colors = inputs.self.homeConfigurations.${home}.config.lib.stylix.colors.withHashtag;
+    in
+    with colors;
+    {
+      background = base00;
+      foreground = base05;
+      cursor-color = base05;
+      selection-background = base02;
+      selection-foreground = base05;
+      palette = lib.imap0 (i: color: "${toString i}=${color}") [
+        base00
+        base08
+        base0B
+        base0A
+        base0D
+        base0E
+        base0C
+        base05
+        base03
+        base08
+        base0B
+        base0A
+        base0D
+        base0E
+        base0C
+        base07
+      ];
+    };
+
   # `command` and `class` are applied last so they always match what the
   # assertions validated; `settings` may not define them (asserted below).
   confTextOf =
-    profile:
+    name: profile:
     toGhosttyConf (
-      lib.optionalAttrs (profile.tint != null) { background = profile.tint; }
+      lib.optionalAttrs (profile.themeFrom != null) { theme = themeOf name; }
+      // lib.optionalAttrs (profile.tint != null) { background = profile.tint; }
       // profile.settings
       // {
         command = "${cfg.etPackage}/bin/et ${profile.host}";
@@ -100,6 +138,16 @@ let
           type = types.nullOr types.str;
           default = null;
           example = "2a1a2e";
+        };
+        themeFrom = mkOption {
+          description = ''
+            Name of a home configuration in this flake whose stylix colours this
+            profile uses, so a host's scheme is only set in its own config.
+            Evaluates that home. `settings.theme` takes precedence.
+          '';
+          type = types.nullOr types.str;
+          default = null;
+          example = "burke@juicy-j";
         };
         class = mkOption {
           description = ''
@@ -222,8 +270,12 @@ in
       message = "t11s.et-ghostty.profiles.${name}: settings may not set 'command' or 'class'; use the 'host' and 'class' options so the assertions can validate them.";
     }) cfg.profiles;
 
+    programs.ghostty.themes = mapAttrs' (
+      name: profile: nameValuePair (themeOf name) (paletteOf profile.themeFrom)
+    ) (filterAttrs (_: profile: profile.themeFrom != null) cfg.profiles);
+
     xdg.configFile = mapAttrs' (
-      name: profile: nameValuePair "ghostty/profiles/${name}.conf" { text = confTextOf profile; }
+      name: profile: nameValuePair "ghostty/profiles/${name}.conf" { text = confTextOf name profile; }
     ) cfg.profiles;
 
     home.packages = mapAttrsToList (_: profile: profile.finalPackage) cfg.profiles;

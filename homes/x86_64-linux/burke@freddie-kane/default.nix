@@ -50,20 +50,16 @@
       desktopEntries.enable = true;
       profiles = {
         juicy-j.host = "juicy-j.dab-ling.ts.net";
-        juicy-j.settings.theme = "Birds Of Paradise";
+        juicy-j.themeFrom = "burke@juicy-j";
         bronson.host = "bronson.dab-ling.ts.net";
         bronson.settings.theme = "Tomorrow Night Eighties";
         earl = {
           host = "earl.lan";
-          settings.theme = "earl";
+          themeFrom = "burke@earl";
         };
       };
     };
   };
-
-  # Reuse the host's generated palette so its local and remote terminals match.
-  programs.ghostty.themes.earl =
-    inputs.self.homeConfigurations."burke@earl".config.programs.ghostty.themes.stylix;
 
   stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/rose-pine-moon.yaml";
   stylix.image = pkgs.fetchurl {
