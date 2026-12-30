@@ -59,7 +59,7 @@
     };
   };
   # the other hosts' juicy-j et-ghostty profiles follow this
-  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base24/birds-of-paradise.yaml";
+  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/woodland.yaml";
   stylix.targets.nvf.enable = true;
   stylix.image = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/rose-pine/wallpapers/refs/heads/main/generative/contour-line.png";
