@@ -9,10 +9,27 @@ let
 in
 with lib;
 {
+  imports = [ ./nvf.nix ];
   options.t11s.neovim = {
     enable = mkEnableOption "Enable neovim with the config";
+    flavor = mkOption {
+      type = types.enum [
+        "classic"
+        "nvf"
+      ];
+      default = "classic";
+      description = ''
+        Which configuration to use: `classic` is the hand-written one on
+        home-manager's `programs.neovim`, `nvf` is built with nvf (./nvf.nix).
+      '';
+    };
+    extraPlugins = mkOption {
+      type = types.listOf types.package;
+      default = [ ];
+      description = "Plugins to load in either flavor.";
+    };
   };
-  config = mkIf cfg.enable {
+  config = mkIf (cfg.enable && cfg.flavor == "classic") {
     programs.neovim = {
       enable = true;
       withPython3 = false;
@@ -20,31 +37,34 @@ with lib;
       defaultEditor = true;
       vimAlias = true;
       vimdiffAlias = true;
-      plugins = with pkgs.vimPlugins; [
-        gundo-vim
-        nerdtree
-        vim-surround
-        {
-          type = "viml";
-          plugin = lightline-vim;
-          config = "let g:lightline = {'colorscheme': 'rosepine_moon'}";
-        }
-        {
-          type = "viml";
-          plugin = rose-pine;
-          config = "colorscheme rose-pine-moon";
-        }
-        vim-markdown
-        nvim-treesitter.withAllGrammars
-        vim-nix
-        # {
-        #   plugin = nvim-lspconfig;
-        #   config = ''
-        #     lua require'lspconfig'.nil_ls.setup{}
-        #   '';
-        # }
-        haskell-tools-nvim
-      ];
+      plugins =
+        with pkgs.vimPlugins;
+        [
+          gundo-vim
+          nerdtree
+          vim-surround
+          {
+            type = "viml";
+            plugin = lightline-vim;
+            config = "let g:lightline = {'colorscheme': 'rosepine_moon'}";
+          }
+          {
+            type = "viml";
+            plugin = rose-pine;
+            config = "colorscheme rose-pine-moon";
+          }
+          vim-markdown
+          nvim-treesitter.withAllGrammars
+          vim-nix
+          # {
+          #   plugin = nvim-lspconfig;
+          #   config = ''
+          #     lua require'lspconfig'.nil_ls.setup{}
+          #   '';
+          # }
+          haskell-tools-nvim
+        ]
+        ++ cfg.extraPlugins;
       extraConfig = ''
         " sane backspaces
         set backspace=2

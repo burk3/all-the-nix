@@ -28,7 +28,7 @@
     wsl.enable = true;
   };
 
-  programs.neovim.plugins = with pkgs.vimPlugins; [
+  t11s.neovim.extraPlugins = with pkgs.vimPlugins; [
     vim-go
   ];
 

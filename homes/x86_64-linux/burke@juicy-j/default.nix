@@ -44,7 +44,10 @@
     personal.enable = true;
     personal.kernel-mail.enable = true;
     guiCommon.enable = true;
-    neovim.enable = true;
+    neovim = {
+      enable = true;
+      flavor = "nvf";
+    };
     shell.enable = true;
     git.enable = true;
     desktop = {

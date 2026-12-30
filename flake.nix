@@ -83,6 +83,12 @@
       inputs.nixpkgs.follows = "unstable";
     };
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    # Neovim configured through modules, for t11s.neovim.flavor = "nvf".
+    # Use the release branch that matches our nixpkgs release.
+    nvf = {
+      url = "github:NotAShelf/nvf/release/26.12";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     systemctl-toggle = {
       url = "github:burk3/systemctl-toggle";
       inputs.nixpkgs.follows = "unstable";
@@ -164,6 +170,7 @@
         homes.modules = with inputs; [
           noctalia.homeModules.default
           agenix.homeManagerModules.default
+          nvf.homeModules.default
           (onlyOnHome [
             niri.homeModules.config
             niri.homeModules.stylix
