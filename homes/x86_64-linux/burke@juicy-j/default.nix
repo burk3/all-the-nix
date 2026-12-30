@@ -58,7 +58,8 @@
       services.gnome-keyring.enable = true;
     };
   };
-  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/rose-pine-moon.yaml";
+  # same theme as the juicy-j et-ghostty profile on the other hosts
+  stylix.base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base24/birds-of-paradise.yaml";
   stylix.targets.nvf.enable = true;
   stylix.image = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/rose-pine/wallpapers/refs/heads/main/generative/contour-line.png";
